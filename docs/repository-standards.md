@@ -88,7 +88,7 @@ Keep fields in this order.
 | `version`      | Starts at `0.1.0-beta.0`; `opx release version` bumps it afterward                       |
 | `description`  | One sentence, ending with a period                                                       |
 | `license`      | `MPL-2.0` unless the licensing rules say Apache-2.0                                      |
-| `author`       | `Cassondra Roberts <1840295+castastrophe@users.noreply.github.com> (https://allons-y.studio)` |
+| `author`       | `Cassondra Roberts <castastrophe@users.noreply.github.com> (https://allons-y.studio)` |
 | `repository`   | Same URL as the root, plus `directory`                                                   |
 | `type`         | `module`                                                                                 |
 | `exports`      | `types` before `default`: `{ ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } }` |
