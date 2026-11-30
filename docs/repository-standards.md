@@ -262,7 +262,9 @@ The workflow is `.github/workflows/file-diff.yml`, on `pull_request`, with
 `permissions: contents: read` & `pull-requests: write`. It builds the head, builds the base
 into `base/`, & compares them. Point `file-glob-pattern` & `build-dir` at the build output.
 Keep `visual-diff: summary`; `branch` also needs `contents: write`, a `closed` trigger, &
-GitHub Pages.
+GitHub Pages. The org's `pages.yml` keeps `gh-pages/file-diff/` when it deploys the site. If
+`report-path` points somewhere else, pass that folder to `pages.yml` as `preserve-dirs`, or each
+deploy deletes the reports.
 
 Two inputs keep the comment to real changes:
 
