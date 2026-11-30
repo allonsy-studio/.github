@@ -196,6 +196,10 @@ Every repository names its jobs the same way, so a required-check list reads the
 across the org. CI never reads `.nvmrc`: explicit versions keep a job name true to the Node
 it runs.
 
+Workflows pin every action to a full commit SHA, with the version in a comment
+(`uses: actions/setup-node@<sha> # v6`), & Renovate updates the digests. The examples
+below show tags for readability.
+
 ```yaml
 jobs:
   check:
@@ -241,6 +245,49 @@ job only; see [Coverage](testing.md#coverage) for the tools & the floor.
           recreate: true
           path: code-coverage-results.md
 ```
+
+### File diff
+
+A repository adds [`actions-file-diff`](https://github.com/allonsy-studio/actions-file-diff)
+when reviewers can't judge a change from its source alone:
+
+- **What ships differs from the source:** TypeScript compiled to JS, or a bundled or
+  minified `dist/` or `bin/`.
+- **It renders something:** components, layouts, styles, or a site.
+
+Skip it for packages that ship their source as written, & for docs sites that aren't
+what the repository ships.
+
+The workflow is `.github/workflows/file-diff.yml`, on `pull_request`, with
+`permissions: contents: read` & `pull-requests: write`. It builds the head, builds the base
+into `base/`, & compares them. Point `file-glob-pattern` & `build-dir` at the build output.
+Keep `visual-diff: summary`; `branch` also needs `contents: write`, a `closed` trigger, &
+GitHub Pages.
+
+Two inputs keep the comment to real changes:
+
+- **`normalize-names`:** regexes that strip content hashes from file names
+  (`-[A-Za-z0-9_-]{8}(?=\.)`), so a hashed bundle compares as one modified file.
+- **`ignore-patterns`:** regexes for text that changes on every build. Eleventy & WebC
+  sites ignore WebC's per-build ids & inline source maps:
+
+```yaml
+      - uses: allonsy-studio/actions-file-diff@f09c525023a6ce60e680a9513a51885ea88aae12 # v0.3.0
+        with:
+          head-path: ${{ github.workspace }}
+          base-path: ${{ github.workspace }}/base
+          build-dir: dist
+          file-glob-pattern: |
+            **/dist/**
+            !base/**
+            !**/node_modules/**
+          ignore-patterns: |
+            (?<=-webc-)[A-Za-z0-9_-]{5}
+            sourceMappingURL=data:application/json;base64,[A-Za-z0-9+/=]+
+```
+
+Build both sides the same way & check that a pull request with no source change reports
+no changed files before relying on the comment.
 
 ## Documentation
 
