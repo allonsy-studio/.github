@@ -1,4 +1,4 @@
-# main push        -> publish to gh-pages root (preview/ is preserved)
+# main push        -> publish to gh-pages root (preview/ and `preserve-dirs` are kept)
 # PR opened/synced -> publish to gh-pages preview/<n>/ and comment the URL
 # PR closed        -> remove preview/<n>/
 #
@@ -22,6 +22,10 @@ on:
       node-version-file:
         type: string
         default: .nvmrc
+      preserve-dirs:
+        description: Top-level gh-pages folders the main deploy keeps, one per line or space-separated. preview/ is always kept.
+        type: string
+        default: file-diff
 
 jobs:
   build:
@@ -120,8 +124,27 @@ jobs:
           OUT: ${{ inputs.output-dir }}
           REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
           MESSAGE: Deploy ${{ needs.build.outputs.prefix }} (${{ github.sha }})
+          PRESERVE: ${{ inputs.preserve-dirs }}
         run: |
           set -euo pipefail
+
+          # The main deploy leaves these gh-pages folders alone.
+          keep=(--exclude=/preview/)
+          set -f
+          for d in $PRESERVE; do
+            d="${d#/}"
+            d="${d%/}"
+            if ! [[ "$d" =~ ^[A-Za-z0-9._-]+$ ]] || [ "$d" = "." ] || [ "$d" = ".." ]; then
+              echo "::error::preserve-dirs: '$d' is not a top-level folder name." >&2
+              exit 1
+            fi
+            keep+=("--exclude=/$d/")
+            if [ "$DIR" = "." ] && [ -e "$OUT/$d" ]; then
+              echo "::warning::The site has its own $d/, which is not deployed because preserve-dirs keeps $d/ on gh-pages."
+            fi
+          done
+          set +f
+
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -137,13 +160,13 @@ jobs:
           cd "$site"
 
           # The site is untrusted files: skip symlinks and any .git folder.
-          copy="rsync -rt --checksum --delete --exclude=.git"
+          copy=(rsync -rt --checksum --delete --exclude=.git)
           for attempt in $(seq 1 10); do
             if [ "$DIR" = "." ]; then
-              $copy --exclude='/preview/' "$src"/ ./
+              "${copy[@]}" "${keep[@]}" "$src"/ ./
             else
               mkdir -p "$DIR"
-              $copy "$src"/ "$DIR"/
+              "${copy[@]}" "$src"/ "$DIR"/
             fi
             touch .nojekyll
             git add -A
