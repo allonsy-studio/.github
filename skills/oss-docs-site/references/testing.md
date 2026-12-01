@@ -25,7 +25,7 @@ Without Cypress, the same check runs with any browser driver: serve the built fo
 
 ## In a project
 
-The scaffold writes `docs/cypress.config.js` & `docs/cypress/`, adds the devDependencies (`cypress`, `cypress-axe`, `axe-core`) & the three `docs:*` scripts to `package.json`, & the shared Pages workflow runs `yarn docs:build && yarn docs:test`, so a page that fails axe does not deploy. Ignore `docs/_a11y` & `docs/cypress/screenshots` in `.gitignore`.
+The scaffold writes `docs/cypress.config.js` & `docs/cypress/`, adds the devDependencies (`cypress`, `cypress-axe`, `axe-core`) & the three `docs:*` scripts to `package.json`, & the shared Pages workflow runs `yarn docs:build && yarn cypress install && yarn docs:test`, so a page that fails axe does not deploy. Ignore `docs/_a11y` & `docs/cypress/screenshots` in `.gitignore`.
 
 The config is `cypress.config.js` in a `"type": "module"` project (the default to aim for, & required by the Norn packages) & `cypress.config.mjs` in any other, which makes it load as ESM. Do not use `.mjs` in an ESM project.
 
