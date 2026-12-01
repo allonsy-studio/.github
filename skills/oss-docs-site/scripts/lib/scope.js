@@ -10,15 +10,20 @@ import { SKILL_ROOT } from "./layers.js";
 /** @param {Record<string, any>} pkg a parsed package.json */
 export const repositoryOf = (pkg) => (typeof pkg.repository === "string" ? pkg.repository : pkg.repository?.url);
 
-/** The org is the GitHub owner in the root `package.json` of the checkout this skill lives in. */
+/** @param {string} file */
+const readRepository = (file) => existsSync(file) && repositoryOf(JSON.parse(readFileSync(file, "utf8")));
+
+/**
+ * The org is the GitHub owner in the root `package.json` of the checkout this skill lives in,
+ * else in the skill's own `package.json` (a synced copy has no checkout around it).
+ */
 function checkoutOrg() {
-	const file = path.resolve(SKILL_ROOT, "..", "..", "package.json");
-	const raw = existsSync(file) && repositoryOf(JSON.parse(readFileSync(file, "utf8")));
+	const root = path.resolve(SKILL_ROOT, "..", "..", "package.json");
+	const own = path.join(SKILL_ROOT, "package.json");
+	const raw = readRepository(root) || readRepository(own);
 	const info = raw && hostedGitInfo.fromUrl(raw);
 	if (info?.type !== "github") {
-		throw new Error(
-			`The org is read from the "repository" in ${file}. Run this skill from a checkout of your org's .github repository.`,
-		);
+		throw new Error(`The org is read from the "repository" in ${root} or ${own}. Run this skill from a checkout of your org's .github repository.`);
 	}
 	return info.user.toLowerCase();
 }

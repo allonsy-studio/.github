@@ -4,6 +4,11 @@
   "version": "0.0.0",
   "description": "Scaffold, migrate, and check project sites built on the Norn packages for Allons-y Studio open source projects.",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/allonsy-studio/.github.git",
+    "directory": "skills/oss-docs-site"
+  },
   "skill": {
     "category": "Documentation",
     "runtime": "node",

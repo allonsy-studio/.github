@@ -130,7 +130,7 @@ describe("a fresh scaffold", () => {
 		await run(dir, { flavor: "landing", targetDir: "website" });
 		const workflow = read(dir, ".github/workflows/pages.yml");
 		assert.match(workflow, /output-dir: website\/_site/);
-		assert.match(workflow, /build-command: yarn docs:build && yarn docs:test/);
+		assert.match(workflow, /build-command: yarn docs:build && yarn cypress install && yarn docs:test/);
 	});
 });
 
