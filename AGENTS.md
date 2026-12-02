@@ -126,6 +126,9 @@ Full rules in [`docs/repository-standards.md`](docs/repository-standards.md).
 - Node 26 in `.nvmrc`, `>=24` in `engines`, CI on both. Yarn 4 through Corepack, ESM only
   with `.js` files (never `.mjs`). TypeScript only where strong typing pays off; vanilla JS
   elsewhere.
+- Raising `engines.node` is a `major` changeset that gives each dropped Node line's
+  maintenance LTS or end-of-life date from the Node.js release schedule as the reason, &
+  names the last major that still supports it.
 - Shared config files (`.nvmrc`, `.yarnrc.yml`, `.prettierrc`, `.opx/`, `.husky/`,
   `renovate.json`, `release.yml`) are copied unchanged from this repo, except `.husky/`
   in a repository that keeps its own hooks.
