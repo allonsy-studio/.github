@@ -45,6 +45,12 @@ each repository.
 `.nvmrc` is the version used for development & deploys, & equals the newest Node major in the
 CI matrix. `engines.node` is the oldest version still supported, & CI must pass on it.
 
+Raising `engines.node` drops Node versions, so it is a breaking change & needs a `major`
+changeset. That changeset gives the reason for each dropped line from the
+[Node.js release schedule](https://github.com/nodejs/Release/blob/main/schedule.json): the
+date it entered maintenance LTS or reached end-of-life, & the last major of the package that
+still supports it. Take the dates from the schedule, not from memory.
+
 ## Root `package.json`
 
 | Field             | Rule                                                                                  |
