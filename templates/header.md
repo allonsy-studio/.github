@@ -19,8 +19,8 @@
   <a href="https://www.npmjs.com/package/{{#if npm_org}}{{ npm_org }}/{{/if}}{{ repo.name }}">
     <img src="https://img.shields.io/npm/dw/{{#if npm_org}}{{ npm_org }}/{{/if}}{{ repo.name }}.svg" alt="NPM downloads" height="20" />
   </a>
-  <a href="{{ repo.url }}/actions/workflows/testing.yml">
-    <img src="{{ repo.url }}/actions/workflows/testing.yml/badge.svg?branch={{ repo.default_branch }}" alt="Tests" height="20" />
+  <a href="{{ repo.url }}/actions">
+    <img src="https://img.shields.io/github/check-runs/{{ repo.full_name }}/{{ repo.default_branch }}" alt="Checks" height="20" />
   </a>
   <a href="{{ repo.url }}/blob/{{ repo.default_branch }}/LICENSE">
     <img src="https://img.shields.io/github/license/{{ repo.full_name }}.svg" alt="License" height="20" />
