@@ -330,6 +330,9 @@ moving, or force-pushing one, with organization admins as the only bypass. Actio
 repositories exclude their floating major tags (`v[0-9]`, `v[0-9][0-9]`), which each release
 moves forward.
 
+Required signatures apply to the default branch. For how branch commits are authored &
+signed, see [Attribution & authorship](../AGENTS.md#attribution--authorship).
+
 The merge queue runs each required check on a `gh-readonly-queue/*` branch, so every
 workflow that provides a required check lists `merge_group:` under `on:`. Without it, a
 queued pull request waits for checks that never start. A workflow that provides no
