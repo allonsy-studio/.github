@@ -126,7 +126,7 @@
 			}
 		},
 		"favicon": {
-			"description": "The square icon: one glyph on a tile. Also feeds the touch icon, .ico, & Open Graph image.",
+			"description": "The square icon: one glyph on a tile. Also feeds the touch icon & Open Graph image.",
 			"type": "object",
 			"additionalProperties": false,
 			"properties": {

@@ -10,7 +10,6 @@ A skill that designs a wordmark & icon set for an Allons-y Studio open source pr
 | --- | --- |
 | `wordmark.svg` | Site header logo & README image, with dark mode inside the SVG |
 | `favicon.svg` | Browser tab icon |
-| `favicon.ico` | 16, 32, & 48 px legacy icon |
 | `apple-touch-icon.png` | 180 px opaque home-screen icon |
 | `og.png` | 1200×630 link preview |
 | `packages/<slug>.svg` | Workspaces sites: one icon per package, with an optional package wordmark |
@@ -30,7 +29,7 @@ node scripts/variants.js --spec final.json --token hot \
   --accents "#c92c6b,#7bd1e6" --out out/color                   # accent options, deepened to pass
 node scripts/contrast.js final.json                              # WCAG table; exits 1 on a miss
 node scripts/build.js final.json --out out/final --flat
-node scripts/export.js out/final --og --project .                # touch icon, .ico, Open Graph
+node scripts/export.js out/final --og --project .                # touch icon, Open Graph
 node scripts/wire.js out/final --repo . --dry-run                # then without --dry-run
 
 node scripts/export.js my-svgs --og --background "#c92c6b"       # rasters from hand-made SVGs

@@ -2,7 +2,7 @@
   "private": true,
   "name": "@allons-y/skill-brand-assets",
   "version": "0.0.0",
-  "description": "Design an open source project's wordmark, favicon, touch icon, legacy icon, & Open Graph image from outlined font glyphs, then wire them into its studio site.",
+  "description": "Design an open source project's wordmark, favicon, touch icon, & Open Graph image from outlined font glyphs, then wire them into its studio site.",
   "type": "module",
   "skill": {
     "category": "Design",

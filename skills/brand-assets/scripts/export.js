@@ -2,7 +2,6 @@
 /**
  * Raster exports from a folder holding favicon.svg (& wordmark.svg for --og):
  *   apple-touch-icon.png  180×180, opaque RGB, square corners (iOS applies its own mask)
- *   favicon.ico           16, 32, & 48 px PNG entries, for browsers & tools that ask for /favicon.ico
  *   og.png                1200×630 Open Graph image, light theme (with --og)
  *
  * A build.js folder (with meta.json) supplies the font, surface, & accent. Any other folder is treated as
@@ -21,7 +20,7 @@ import { rasterize, screenshot, withBrowser } from "./lib/browser.js";
 import { assertNoErrors, checkSvg } from "./lib/check.js";
 import { formatBytes, isMain, printJson, run } from "./lib/cli.js";
 import { normalize, parseColor } from "./lib/color.js";
-import { encodeIco, encodePng, readPngHeader } from "./lib/png.js";
+import { encodePng, readPngHeader } from "./lib/png.js";
 import { paintColors } from "./lib/spec.js";
 import { escapeXml } from "./lib/svg.js";
 
@@ -29,8 +28,6 @@ import { escapeXml } from "./lib/svg.js";
 export const OG = { width: 1200, height: 630 };
 /** Wordmark box on the Open Graph image: tall enough to read in a 500 px wide link preview. */
 const WORDMARK_BOX = { width: 800, height: 180 };
-/** Legacy icon sizes: tab (16), taskbar & retina tab (32), Windows desktop (48). */
-export const ICO_SIZES = [16, 32, 48];
 /** Page text on the light surface, from the oss-docs-site tokens. */
 const FG = "#16181d";
 const MUTED = "#4b5160";
@@ -203,12 +200,6 @@ export async function exportBuild(dir, options = {}) {
 		const touch = encodePng(touchPixels, { alpha: false, background: background ?? undefined });
 		writeFileSync(path.join(dir, "apple-touch-icon.png"), touch);
 		files.push({ file: "apple-touch-icon.png", bytes: formatBytes(touch.length), ...readPngHeader(touch) });
-
-		const entries = [];
-		for (const size of ICO_SIZES) entries.push(encodePng(await rasterize(browser, favicon, { width: size, height: size })));
-		const ico = encodeIco(entries);
-		writeFileSync(path.join(dir, "favicon.ico"), ico);
-		files.push({ file: "favicon.ico", bytes: formatBytes(ico.length), sizes: ICO_SIZES });
 
 		if (og) {
 			const text = findTagline(spec, { tagline, project });

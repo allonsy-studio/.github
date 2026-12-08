@@ -5,7 +5,6 @@ All icons come from the spec's `favicon` block; `build.js` writes `favicon.svg` 
 | File | Size | Rules | project.json |
 | --- | --- | --- | --- |
 | `favicon.svg` | 64 master | Rounded tile, one glyph, up to two dashes | `favicon` |
-| `favicon.ico` | 16, 32, 48 | PNG entries; linked with `sizes="32x32"` so SVG-capable browsers still pick the SVG | `faviconIco` |
 | `apple-touch-icon.png` | 180×180 | Opaque RGB, no alpha, square corners: iOS applies its own mask | `appleTouchIcon` |
 | `og.png` | 1200×630 | Light theme, wordmark, tagline, optional URL line & accent bar | `ogImage` |
 
@@ -39,9 +38,9 @@ Missing `<title>`, missing dark-mode rules, & embedded raster images are warning
 - Keep content out of the corners: iOS rounds them away. The default `scale` (0.72) leaves room.
 - No transparency: transparent pixels turn black on some launchers. `export.js` writes RGB only.
 
-## Legacy .ico
+## No .ico
 
-Modern browsers use the SVG. The .ico covers tools that request `/favicon.ico` directly & older Windows surfaces. It costs a few kilobytes.
+The skill makes no `favicon.ico`: the Norn layouts link only the SVG favicon & the touch icon. `wire.js` drops a leftover `faviconIco` from `project.json` & lists an old `favicon.ico` under `leftovers` for the maintainer to delete.
 
 ## Open Graph image
 

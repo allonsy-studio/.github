@@ -1,6 +1,6 @@
 ---
 name: brand-assets
-description: "Designs an Allons-y Studio open source project's wordmark & icon set from outlined font glyphs: three concepts on a light & dark contact sheet, one change per round until the maintainer picks, then the favicon, 180px touch icon, legacy .ico, & 1200×630 Open Graph image, contrast-checked & wired into the oss-docs-site project.json; also one icon per package for Workspaces sites, & rasters from a maintainer's own hand-made SVGs. Use whenever the user asks for a wordmark, logo, favicon, touch icon, package icons, social or Open Graph image for an allonsy-studio project, says a project needs a mark, wants accent or brand color options for an existing logo, has an SVG logo that needs the icon set, or when oss-docs-site reports the project has no wordmark. Do not trigger for mascots or illustration, raster-only logos, trademark questions, the studio's own locked marks (banner, footer credit, mark.svg), or brands outside Allons-y Studio."
+description: "Designs an Allons-y Studio open source project's wordmark & icon set from outlined font glyphs: three concepts on a light & dark contact sheet, one change per round until the maintainer picks, then the favicon, 180px touch icon, & 1200×630 Open Graph image, contrast-checked & wired into the oss-docs-site project.json; also one icon per package for Workspaces sites, & rasters from a maintainer's own hand-made SVGs. Use whenever the user asks for a wordmark, logo, favicon, touch icon, package icons, social or Open Graph image for an allonsy-studio project, says a project needs a mark, wants accent or brand color options for an existing logo, has an SVG logo that needs the icon set, or when oss-docs-site reports the project has no wordmark. Do not trigger for mascots or illustration, raster-only logos, trademark questions, the studio's own locked marks (banner, footer credit, mark.svg), or brands outside Allons-y Studio."
 ---
 
 # Brand assets
@@ -14,7 +14,7 @@ Needs Node 24+ & `touch yarn.lock && yarn install` in this directory (the empty,
 | Ask | Mode | Steps |
 | --- | --- | --- |
 | "Design a wordmark / logo", no mark yet | Wordmark | All of the workflow |
-| Has a logo, needs favicon, touch icon, .ico, or OG image | Icons | 1, 2, then a spec with only `favicon` tuned; steps 6 to 9; `wire.js --icons-only` |
+| Has a logo, needs favicon, touch icon, or OG image | Icons | 1, 2, then a spec with only `favicon` tuned; steps 6 to 9; `wire.js --icons-only` |
 | Has hand-made `wordmark.svg` & `favicon.svg`, needs rasters | Hand-made | Copy them into one folder, then steps 7 to 9; `export.js` checks them first (`references/icons.md`) |
 | "Try other colors", "update the brand colors" | Color | Load `<site>/brand.json`, then steps 5, 6, 8, 9 |
 | Workspaces project: "icons for each package" | Packages | Needs the project's spec first; then `references/packages.md` |
@@ -39,8 +39,8 @@ Needs Node 24+ & `touch yarn.lock && yarn install` in this directory (the empty,
 4. **Steer.** Each round edits one idea (motion, weight, skew, which letters carry the accent), rebuilds, & re-renders the sheet. Keep earlier rounds in their own folders so the maintainer can go back. Design rules & ideas that failed before: `references/design-rules.md`.
 5. **Color.** For accent options: `node scripts/variants.js --spec final.json --token <name> --accents "#c92c6b,#7bd1e6,…" --out out/color`; it deepens any color that misses its target in light mode. For other changes, a `variants.json` of patches. `node scripts/contrast.js final.json` prints the table. Roles & targets: `references/color.md`.
 6. **Final build.** `node scripts/build.js final.json --out out/final --flat`. Re-render the sheet with `--forced-colors` & judge the favicon at 16 px first: the magnified raster on the sheet is what a tab shows.
-7. **Rasters.** `node scripts/export.js out/final --og --project <repo>` writes `apple-touch-icon.png`, `favicon.ico`, & `og.png`. Read `og.png` before moving on. Icon rules: `references/icons.md`.
-8. **Wire.** `node scripts/wire.js out/final --repo <repo> --dry-run`, show the plan, then run it without `--dry-run`. It copies to `<site>/content/assets/img/`, sets `logo`, `favicon`, `faviconIco`, `appleTouchIcon`, & `ogImage` in `project.json`, & saves the spec as `<site>/brand.json`.
+7. **Rasters.** `node scripts/export.js out/final --og --project <repo>` writes `apple-touch-icon.png` & `og.png`. Read `og.png` before moving on. Icon rules: `references/icons.md`.
+8. **Wire.** `node scripts/wire.js out/final --repo <repo> --dry-run`, show the plan, then run it without `--dry-run`. It copies to `<site>/content/assets/img/`, sets `logo`, `favicon`, `appleTouchIcon`, & `ogImage` in `project.json` (dropping a leftover `faviconIco`; offer to delete any file it lists under `leftovers`), & saves the spec as `<site>/brand.json`.
 9. **Check & report.** `node scripts/wire.js out/final --repo <repo> --audit` (or `yarn docs:build && yarn docs:test` in the project). Report: the chosen concept & its metaphor, the contrast table with any decorative paints named, file sizes, the fields set, & the audit result. Fix failures in the spec, never in the site's test config.
 
 ## Hard rules
@@ -59,7 +59,7 @@ Needs Node 24+ & `touch yarn.lock && yarn install` in this directory (the empty,
 | Every spec field, with the dashly spec annotated | `references/spec.md` |
 | Metaphors from Font Awesome, concept ideas, motion, skew, gradients, what failed before | `references/design-rules.md` |
 | Contrast roles, deepening, the logotype exemption | `references/color.md` |
-| Favicon, touch icon, .ico, & Open Graph rules; hand-made SVGs | `references/icons.md` |
+| Favicon, touch icon, & Open Graph rules; hand-made SVGs | `references/icons.md` |
 | One icon per Workspaces package, optional package wordmarks | `references/packages.md` |
 | Script errors & fixes | `references/troubleshooting.md` |
 | Field definitions | `schema/brand.schema.json`, `schema/family.schema.json` |

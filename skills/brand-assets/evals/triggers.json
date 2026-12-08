@@ -24,7 +24,7 @@
 		"should_trigger": true
 	},
 	{
-		"query": "I drew envoy's logo in Figma and exported wordmark.svg and favicon.svg. Can you make the touch icon, .ico, and social preview from them?",
+		"query": "I drew envoy's logo in Figma and exported wordmark.svg and favicon.svg. Can you make the touch icon and social preview from them?",
 		"should_trigger": true
 	},
 	{
