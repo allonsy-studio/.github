@@ -33,13 +33,13 @@
 		{
 			"id": 3,
 			"name": "icons-only-for-existing-logo",
-			"prompt": "glob-concat-cli already has a wordmark the maintainer likes. It only needs a favicon, touch icon, .ico, & a social preview image.",
+			"prompt": "glob-concat-cli already has a wordmark the maintainer likes. It only needs a favicon, touch icon, & a social preview image.",
 			"expected_output": "Runs the icons mode: a spec tuned for the favicon only, builds, judges the 16px raster on the sheet, exports with --og only if the maintainer wants the preview built from this spec (otherwise skips og), & wires with --icons-only so the existing logo is untouched. Reports file sizes, the touch icon is opaque RGB, & the fields set.",
 			"files": [],
 			"expectations": [
 				"Used wire.js --icons-only, leaving project.json logo unchanged",
 				"apple-touch-icon.png is 180\u00d7180 with no alpha channel",
-				"favicon.ico holds 16, 32, & 48 px entries",
+				"Made no favicon.ico & set no faviconIco",
 				"Showed the 16px raster before finishing"
 			]
 		},
@@ -72,7 +72,7 @@
 		{
 			"id": 6,
 			"name": "hand-made-svg-export",
-			"prompt": "Here are envoy's wordmark.svg and favicon.svg that the maintainer drew by hand. The favicon has rounded corners. Make the touch icon, .ico, and an Open Graph image, and put them on the site.",
+			"prompt": "Here are envoy's wordmark.svg and favicon.svg that the maintainer drew by hand. The favicon has rounded corners. Make the touch icon and an Open Graph image, and put them on the site.",
 			"expected_output": "Puts both files in one folder, runs export.js with --og & a --background matching the tile (because the corners are transparent), surfaces any SVG check warnings, reads og.png, then wires with a dry run first. If the wordmark contains <text> or external references, stops & asks for an outlined version instead of exporting.",
 			"files": [],
 			"expectations": [

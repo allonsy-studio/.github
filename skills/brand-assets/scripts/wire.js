@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Install a finished build into an oss-docs-site project: copy the assets to <site>/content/assets/img/
- * & set logo, favicon, faviconIco, appleTouchIcon, & ogImage in <site>/_data/project.json.
+ * & set logo, favicon, appleTouchIcon, & ogImage in <site>/_data/project.json.
+ * A leftover faviconIco is dropped & a leftover favicon.ico reported: the Norn layouts never link either.
  * Only files that exist in the build are copied & set; the spec is saved as <site>/brand.json for later edits.
  * --icons-only leaves an existing logo & Open Graph image alone. --audit then runs the site's build & Cypress audit.
  * Hand-made SVGs (a folder without meta.json) are checked first & refused when they would break as an <img>.
@@ -27,10 +28,14 @@ import { discoverWorkspaces } from "./family.js";
 export const FIELDS = {
 	"wordmark.svg": "logo",
 	"favicon.svg": "favicon",
-	"favicon.ico": "faviconIco",
 	"apple-touch-icon.png": "appleTouchIcon",
 	"og.png": "ogImage",
 };
+
+/** Fields older builds set that the Norn layouts no longer read. */
+export const STALE_FIELDS = ["faviconIco"];
+/** Files older builds copied that nothing links now; reported, never deleted. */
+export const STALE_FILES = ["favicon.ico"];
 
 /** Where the spec lives in a project, relative to the site folder; outside `content/`, so it is never published. */
 export const BRAND_FILE = "brand.json";
@@ -65,7 +70,7 @@ export function siteDir(repo) {
  * @param {string} buildDir
  * @param {string} repo
  * @param {{ dryRun?: boolean, iconsOnly?: boolean }} [options]
- * @returns {{ site: string, copied: { from: string, to: string, status: string }[], fields: Record<string, string>, projectJson: string, spec: string }}
+ * @returns {{ site: string, copied: { from: string, to: string, status: string }[], fields: Record<string, string>, dropped: string[], leftovers: string[], projectJson: string, spec: string }}
  */
 export function wire(buildDir, repo, { dryRun = false, iconsOnly = false } = {}) {
 	const site = siteDir(repo);
@@ -94,6 +99,9 @@ export function wire(buildDir, repo, { dryRun = false, iconsOnly = false } = {})
 		fields[FIELDS[name]] = name;
 		project[FIELDS[name]] = name;
 	}
+	const dropped = STALE_FIELDS.filter((key) => key in project);
+	for (const key of dropped) delete project[key];
+	const leftovers = STALE_FILES.map((name) => path.join(imgDir, name)).filter((file) => existsSync(file));
 	// Keep the spec beside the site so later color or icon changes rebuild from it.
 	const specFile = path.join(buildDir, "spec.json");
 	const brandJson = path.join(repo, site, BRAND_FILE);
@@ -109,7 +117,7 @@ export function wire(buildDir, repo, { dryRun = false, iconsOnly = false } = {})
 		writeFileSync(projectJson, JSON.stringify(project, null, indent) + "\n");
 		if (spec) writeFileSync(brandJson, JSON.stringify(spec, null, "\t") + "\n");
 	}
-	return { site, copied, fields, projectJson, spec: spec ? brandJson : "(none: build has no spec.json)" };
+	return { site, copied, fields, dropped, leftovers, projectJson, spec: spec ? brandJson : "(none: build has no spec.json)" };
 }
 
 /**

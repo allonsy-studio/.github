@@ -6,7 +6,7 @@ import { before, describe, it } from "node:test";
 import { exportBuild, leftInk, ogWordmarkSize } from "../scripts/export.js";
 import { browserAvailable, rasterize, withBrowser } from "../scripts/lib/browser.js";
 import { BUILD_FILES, buildToDir } from "../scripts/lib/build.js";
-import { readIco, readPngHeader } from "../scripts/lib/png.js";
+import { readPngHeader } from "../scripts/lib/png.js";
 import { findBuilds, renderSheet, sheetHtml } from "../scripts/sheet.js";
 import { accentVariants, buildVariants } from "../scripts/variants.js";
 import { wire } from "../scripts/wire.js";
@@ -102,6 +102,22 @@ describe("wire", () => {
 		assert.ok(!path.isAbsolute(brand.font.file));
 	});
 
+	it("drops a leftover faviconIco & reports a leftover favicon.ico", async () => {
+		const build = path.join(tempDir(), "b");
+		await buildToDir(DASHLY, build);
+		const repo = project();
+		const file = path.join(repo, "site", "_data", "project.json");
+		writeFileSync(file, '{\n\t"faviconIco": "favicon.ico"\n}\n');
+		const ico = path.join(repo, "site", "content", "assets", "img", "favicon.ico");
+		mkdirSync(path.dirname(ico), { recursive: true });
+		writeFileSync(ico, "");
+		const result = wire(build, repo);
+		assert.deepEqual(result.dropped, ["faviconIco"]);
+		assert.deepEqual(result.leftovers, [ico]);
+		assert.ok(existsSync(ico));
+		assert.equal("faviconIco" in JSON.parse(readFileSync(file, "utf8")), false);
+	});
+
 	it("leaves the logo alone in icons-only mode", async () => {
 		const build = path.join(tempDir(), "b");
 		await buildToDir(DASHLY, build);
@@ -143,16 +159,15 @@ describe("browser steps", () => {
 		assert.ok(ink(pixels.dark) > 300, "dark scheme has no near-black letters");
 	});
 
-	it("exports an opaque touch icon, a three-size .ico, & an Open Graph image", async (t) => {
+	it("exports an opaque touch icon & an Open Graph image", async (t) => {
 		if (!available) return t.skip("Chromium unavailable");
 		const build = path.join(tempDir(), "b");
 		await buildToDir(DASHLY, build);
 		const { source, files, warnings } = await exportBuild(build, { og: true });
 		assert.equal(source, "build");
 		assert.deepEqual(warnings, []);
-		assert.deepEqual(files.map((r) => r.file), ["apple-touch-icon.png", "favicon.ico", "og.png"]);
+		assert.deepEqual(files.map((r) => r.file), ["apple-touch-icon.png", "og.png"]);
 		assert.deepEqual(readPngHeader(readFileSync(path.join(build, "apple-touch-icon.png"))), { width: 180, height: 180, colorType: 2, alpha: false });
-		assert.deepEqual(readIco(readFileSync(path.join(build, "favicon.ico"))).map((e) => e.width), [16, 32, 48]);
 		const og = readPngHeader(readFileSync(path.join(build, "og.png")));
 		assert.equal(og.width, 1200);
 		assert.equal(og.height, 630);
@@ -167,7 +182,7 @@ describe("browser steps", () => {
 		await assert.rejects(exportBuild(hand, { og: true }), /transparent pixels.*--background/s);
 		const { source, files } = await exportBuild(hand, { og: true, background: "#d22d6f", accent: "#d22d6f", name: "dashly" });
 		assert.equal(source, "hand-made");
-		assert.deepEqual(files.map((r) => r.file), ["apple-touch-icon.png", "favicon.ico", "og.png"]);
+		assert.deepEqual(files.map((r) => r.file), ["apple-touch-icon.png", "og.png"]);
 		assert.equal(readPngHeader(readFileSync(path.join(hand, "apple-touch-icon.png"))).alpha, false);
 	});
 
